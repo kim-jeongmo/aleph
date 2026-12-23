@@ -51,13 +51,22 @@ The name comes from Borges' short story "The Aleph": a single point in which you
 
 ## Install
 
-Aleph is still in development and has no release yet. It is planned for the Microsoft Store.
+Download `Aleph_x.y.z_x64-setup.exe` from [Releases](https://github.com/kim-jeongmo/aleph/releases) and run it.
 
-To try it now, build it from source.
+- These are development previews. The stable version is planned for the Microsoft Store.
+- The installer isn't digitally signed, so **"Windows protected your PC"** appears. Select **More info → Run anyway** to install.
+- After installing, pick the file types to open with Aleph in **Settings → File associations**. For types that already have a default app, choose Aleph in Windows Settings under Default apps.
 
 ## Build
 
-You need Windows 10 or 11, [Rust](https://rustup.rs) 1.90+, [Node.js](https://nodejs.org) 20+ and WebView2 (included with Windows 11).
+You need:
+- Windows 10 or 11
+- [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with **Desktop development with C++** (the Rust installer offers to install it)
+- [Rust](https://rustup.rs) 1.90+
+- [Node.js](https://nodejs.org) 20+
+- WebView2 (included with Windows 11)
+
+Open a new terminal after installing so `cargo` is found. The first build takes 10–20 minutes.
 
 ```
 npm install

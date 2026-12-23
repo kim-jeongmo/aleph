@@ -51,13 +51,22 @@
 
 ## 설치
 
-아직 개발 중이라 정식 배포판이 없습니다. Microsoft Store로 배포할 예정입니다.
+[Releases](https://github.com/kim-jeongmo/aleph/releases)에서 `Aleph_x.y.z_x64-setup.exe`를 받아 실행하세요.
 
-지금 써 보려면 아래처럼 소스에서 직접 빌드하세요.
+- 아직 개발 중인 미리보기 버전입니다. 정식 버전은 Microsoft Store로 배포할 예정입니다.
+- 설치 파일에 디지털 서명이 없어서 **"Windows의 PC 보호"** 창이 뜹니다. **추가 정보 → 실행**을 누르면 설치됩니다.
+- 설치 후 **설정 → 파일 연결**에서 Aleph로 열 형식을 고르세요. 이미 다른 프로그램이 기본 앱인 형식은 Windows 설정의 기본 앱 화면에서 Aleph를 골라 주어야 합니다.
 
 ## 빌드
 
-필요한 것: Windows 10/11, [Rust](https://rustup.rs) 1.90 이상, [Node.js](https://nodejs.org) 20 이상, WebView2(Windows 11에는 기본 포함).
+필요한 것:
+- Windows 10/11
+- [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/)의 **C++를 사용한 데스크톱 개발** (Rust 설치 프로그램이 없으면 설치를 권합니다)
+- [Rust](https://rustup.rs) 1.90 이상
+- [Node.js](https://nodejs.org) 20 이상
+- WebView2 (Windows 11에는 기본 포함)
+
+설치 뒤에는 명령창을 새로 열어야 `cargo`가 인식됩니다. 첫 빌드는 10~20분쯤 걸립니다.
 
 ```
 npm install
