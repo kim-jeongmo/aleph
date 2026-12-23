@@ -148,6 +148,8 @@ function npmDir(name, from) {
   const c = join(root, "node_modules", name);
   return existsSync(join(c, "package.json")) ? c : null;
 }
+// 여러 라이선스 중 고를 수 있는 패키지: Aleph가 고른 라이선스 (GPL 쪽은 쓰지 않는다)
+const CHOSEN = { jszip: "MIT" };
 function walkNpm(name, from) {
   const dir = npmDir(name, from);
   if (!dir || npmSeen.has(dir)) return;
@@ -156,7 +158,8 @@ function walkNpm(name, from) {
   const repo = typeof p.repository === "string" ? p.repository : p.repository?.url;
   push({
     name: p.name, version: p.version,
-    license: typeof p.license === "string" ? p.license : p.license?.type || "",
+    license: CHOSEN[p.name] ?? (typeof p.license === "string" ? p.license : p.license?.type || ""),
+    ...(CHOSEN[p.name] ? { note: `Dual-licensed ${p.license}; used under ${CHOSEN[p.name]}.` } : {}),
     url: (p.homepage || repo || `https://www.npmjs.com/package/${p.name}`).replace(/^git\+/, "").replace(/\.git$/, ""),
     authors: typeof p.author === "string" ? p.author : p.author?.name || "",
     source: "npm",

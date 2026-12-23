@@ -483,6 +483,8 @@ export class InfoViewer implements SubViewer {
 /** Aleph가 직접 열 수 있는 문서 확장자 */
 export const OFFICE_EXT = new Set(["docx", "dotx", "docm", "xlsx", "xlsm", "xlsb", "xls", "ods", "pptx", "ppsx", "pptm", "epub", "hwpx", "hwp"]);
 
+const WORD_EXT = new Set(["docx", "dotx", "docm"]);
+
 export class OfficeViewer implements SubViewer {
   private el: HTMLElement;
   private scroll: HTMLElement;
@@ -492,6 +494,53 @@ export class OfficeViewer implements SubViewer {
     this.scroll = h("div", { class: "doc-scroll", tabindex: "0" }, h("div", { class: "loading-spin" }));
     this.el = h("div", { class: "doc-stage office-stage" }, this.scroll);
     ctx.stage.append(this.el);
+    if (WORD_EXT.has(ctx.entry.ext)) {
+      // Word는 docx-preview로 쪽 모양 그대로. 실패하면 아래의 단순 변환으로
+      this.renderWord(ctx.entry.path).catch(() => { if (!this.dead) this.renderSimple(ctx); });
+    } else {
+      this.renderSimple(ctx);
+    }
+  }
+
+  private async renderWord(path: string) {
+    const [{ renderAsync }, res] = await Promise.all([import("docx-preview"), fetch(fileUrl(path))]);
+    if (!res.ok) throw new Error(String(res.status));
+    const data = await res.blob();
+    if (this.dead) return;
+    const body = h("div", { class: "word-doc" });
+    const styles = h("div");
+    await renderAsync(data, body, styles, {
+      className: "docx",
+      inWrapper: true,
+      breakPages: true,
+      experimental: true, // 탭 위치 계산 (목차 점선·오른쪽 쪽 번호)
+      renderHeaders: true,
+      renderFooters: true,
+      renderFootnotes: true,
+      renderEndnotes: true,
+      renderComments: false,
+      renderChanges: false,
+      renderAltChunks: false, // 문서에 끼워 넣은 HTML은 열지 않는다
+      useBase64URL: true,
+    });
+    if (this.dead) return;
+    this.fixLinks(body);
+    this.scroll.replaceChildren(styles, body);
+    this.scroll.classList.add("word-scroll");
+    this.scroll.focus({ preventScroll: true });
+  }
+
+  /** 문서 안 링크는 앱 안에서 열지 않고 브라우저로 */
+  private fixLinks(root: HTMLElement) {
+    root.querySelectorAll("a").forEach((a) => {
+      const href = a.getAttribute("href") ?? "";
+      if (href.startsWith("#")) return; // 문서 안 이동(목차)
+      a.removeAttribute("href");
+      if (/^https?:/i.test(href)) a.onclick = () => api.openExternal(href);
+    });
+  }
+
+  private renderSimple(ctx: ViewerContext) {
     api.renderDocument(ctx.entry.path).then((doc) => {
       if (this.dead) return;
       this.scroll.replaceChildren();
@@ -500,12 +549,7 @@ export class OfficeViewer implements SubViewer {
         this.showSheets(doc.sheets);
       } else {
         const page = h("article", { class: `office-page k-${doc.kind}`, html: doc.html });
-        // 문서 안 링크는 앱 안에서 열지 않고 브라우저로
-        page.querySelectorAll("a").forEach((a) => {
-          const href = a.getAttribute("href") ?? "";
-          a.removeAttribute("href");
-          if (/^https?:/i.test(href)) a.onclick = () => api.openExternal(href);
-        });
+        this.fixLinks(page);
         this.scroll.append(page);
       }
       this.scroll.focus({ preventScroll: true });

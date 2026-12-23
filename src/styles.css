@@ -1053,3 +1053,7 @@ html.mpv-on #viewer .vbar, html.mpv-on .media-stage.mpv .media-bar { display: no
 }
 .oss-modal .modal-actions { margin-top: 14px; }
 .oss-empty { padding: 24px; text-align: center; color: var(--muted); }
+
+/* Word (docx-preview): 쪽 모양 그대로, 바탕은 뷰어 배경 */
+.word-scroll .docx-wrapper { background: transparent; padding: 28px 16px 64px; }
+.word-scroll .docx-wrapper > section.docx { box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); margin-bottom: 24px; }
