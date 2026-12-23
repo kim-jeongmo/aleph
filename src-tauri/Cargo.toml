@@ -1,6 +1,6 @@
 [package]
 name = "aleph"
-version = "0.1.0"
+version = "0.1.1"
 description = "Aleph - 광고 없이 뭐든 바로 보는 만능 뷰어"
 license = "MPL-2.0"
 edition = "2024"

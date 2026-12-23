@@ -489,11 +489,19 @@ export class OfficeViewer implements SubViewer {
   private el: HTMLElement;
   private scroll: HTMLElement;
   private dead = false;
+  private mag = 1;
+  private content: HTMLElement | null = null;
 
   constructor(ctx: ViewerContext) {
     this.scroll = h("div", { class: "doc-scroll", tabindex: "0" }, h("div", { class: "loading-spin" }));
     this.el = h("div", { class: "doc-stage office-stage" }, this.scroll);
     ctx.stage.append(this.el);
+    // Ctrl+휠로 확대·축소
+    this.scroll.addEventListener("wheel", (e) => {
+      if (!e.ctrlKey) return;
+      e.preventDefault();
+      this.setZoom(this.mag * (e.deltaY < 0 ? 1.1 : 1 / 1.1), e);
+    }, { passive: false });
     if (WORD_EXT.has(ctx.entry.ext)) {
       // Word는 docx-preview로 쪽 모양 그대로. 실패하면 아래의 단순 변환으로
       this.renderWord(ctx.entry.path).catch(() => { if (!this.dead) this.renderSimple(ctx); });
@@ -526,6 +534,7 @@ export class OfficeViewer implements SubViewer {
     if (this.dead) return;
     this.fixLinks(body);
     this.scroll.replaceChildren(styles, body);
+    this.content = body;
     this.scroll.classList.add("word-scroll");
     this.scroll.focus({ preventScroll: true });
   }
@@ -551,6 +560,7 @@ export class OfficeViewer implements SubViewer {
         const page = h("article", { class: `office-page k-${doc.kind}`, html: doc.html });
         this.fixLinks(page);
         this.scroll.append(page);
+        this.content = page;
       }
       this.scroll.focus({ preventScroll: true });
     }).catch((e) => {
@@ -572,11 +582,36 @@ export class OfficeViewer implements SubViewer {
     this.scroll.classList.add("sheet-scroll");
     this.scroll.append(area);
     this.el.append(tabs);
+    this.content = area;
     show(0);
+  }
+
+  /** 확대 배율 바꾸기. 마우스(없으면 화면 가운데) 아래 내용이 그 자리에 머물게 스크롤을 맞춘다 */
+  private setZoom(z: number, at?: { clientX: number; clientY: number }) {
+    if (!this.content) return;
+    z = Math.max(0.25, Math.min(4, Math.round(z * 100) / 100));
+    if (Math.abs(z - 1) < 0.04) z = 1;
+    if (z === this.mag) return;
+    const s = this.scroll;
+    const r = s.getBoundingClientRect();
+    const px = at ? at.clientX - r.left : s.clientWidth / 2;
+    const py = at ? at.clientY - r.top : s.clientHeight / 2;
+    const k = z / this.mag;
+    const x = (s.scrollLeft + px) * k - px;
+    const y = (s.scrollTop + py) * k - py;
+    this.mag = z;
+    this.content.style.zoom = z === 1 ? "" : String(z);
+    s.scrollTo(x, y);
+    toast(`${Math.round(z * 100)}%`);
   }
 
   key(e: KeyboardEvent): boolean {
     const s = this.scroll;
+    if (e.ctrlKey && !e.altKey && this.content) {
+      if (e.key === "=" || e.key === "+") { this.setZoom(this.mag * 1.1); return true; }
+      if (e.key === "-" || e.key === "_") { this.setZoom(this.mag / 1.1); return true; }
+      if (e.key === "0") { this.setZoom(1); return true; }
+    }
     if (e.key === "ArrowDown") { s.scrollBy(0, 60); return true; }
     if (e.key === "ArrowUp") { s.scrollBy(0, -60); return true; }
     if (e.key === "PageDown" || e.key === " ") { s.scrollBy(0, s.clientHeight * 0.9); return true; }

@@ -1,6 +1,6 @@
 [package]
 name = "aleph-shell"
-version = "0.1.0"
+version = "0.1.1"
 description = "Aleph - Windows 11 탐색기 오른쪽 클릭 메뉴 확장"
 license = "MPL-2.0"
 edition = "2024"
