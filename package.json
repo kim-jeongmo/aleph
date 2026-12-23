@@ -1,0 +1,27 @@
+{
+  "name": "aleph",
+  "private": true,
+  "license": "MPL-2.0",
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "node scripts/gen-licenses.mjs && vite build",
+    "licenses": "node scripts/gen-licenses.mjs",
+    "typecheck": "tsc --noEmit",
+    "tauri": "tauri"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.12.5",
+    "@tauri-apps/plugin-dialog": "^2.8.4",
+    "mpegts.js": "^1.8.2",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@fluentui/svg-icons": "^1.1.348",
+    "@tauri-apps/cli": "^2.13.1",
+    "@types/three": "^0.187.0",
+    "typescript": "~5.9.0",
+    "vite": "^8.4.4"
+  }
+}

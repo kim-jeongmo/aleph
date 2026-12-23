@@ -1,0 +1,73 @@
+[package]
+name = "aleph"
+version = "0.1.0"
+description = "Aleph - 광고 없이 뭐든 바로 보는 만능 뷰어"
+license = "MPL-2.0"
+edition = "2024"
+rust-version = "1.90"
+
+[workspace]
+members = [".", "shellext"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# 이미지 디코딩 (브라우저가 못 여는 포맷 + 썸네일 대체 경로). AVIF 인코더 등 무거운 기능은 제외
+image = { version = "0.25", default-features = false, features = [
+    "rayon", "bmp", "dds", "exr", "ff", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp",
+] }
+kamadak-exif = "0.6"
+chardetng = "1"
+encoding_rs = "0.8"
+pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
+ammonia = "4"
+syntect = { version = "5", default-features = false, features = ["default-fancy"] }
+two-face = { version = "0.5", default-features = false, features = ["syntect-default-fancy"] }
+percent-encoding = "2"
+mime_guess = "2"
+dirs = "6"
+# 압축 파일 안 보기 (순수 Rust 압축 해제만 사용)
+zip = { version = "9", default-features = false, features = ["deflate-flate2-zlib-rs", "deflate64", "lzma"] }
+sevenz-rust2 = { version = "0.20", default-features = false, features = ["util"] }
+tar = "0.4"
+flate2 = "1"
+# 문서 보기: Excel / Word·PowerPoint·HWPX·EPUB(XML) / HWP(복합 문서)
+calamine = "0.40"
+quick-xml = "0.38"
+cfb = "0.14"
+# 동영상 엔진 libmpv를 실행 중에 불러오기 (DLL 없으면 웹 플레이어로)
+libloading = "0.8"
+# 오디오 파형: MP3·FLAC·AAC·OGG·WAV를 직접 풀어 백그라운드로 분석 (MPL-2.0, 수정 없이 사용)
+symphonia = { version = "0.5", default-features = false, features = ["mp3", "aac", "isomp4", "flac", "ogg", "vorbis", "wav", "pcm", "alac", "adpcm"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Com",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Registry",
+    "Win32_Globalization",
+    "Win32_Security",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_LibraryLoader",
+] }
+
+[profile.dev.package."*"]
+# 개발 중에도 이미지 디코더 등 의존성은 최적화해서 체감 속도 유지
+opt-level = 2
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true

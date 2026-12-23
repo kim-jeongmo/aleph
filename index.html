@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aleph</title>
+    <link rel="stylesheet" href="/src/styles.css" />
+  </head>
+  <body>
+    <div id="app" class="mode-browse">
+      <!-- 1줄: 제목 표시줄 (창 이동 전용) -->
+      <header id="titlebar" data-tauri-drag-region>
+        <img class="app-mark" src="/logo.svg" alt="" draggable="false" />
+        <span class="app-name" data-tauri-drag-region>Aleph</span>
+        <span id="win-title" data-tauri-drag-region></span>
+        <div class="win-ctrls">
+          <button id="win-min" class="wbtn"></button>
+          <button id="win-max" class="wbtn"></button>
+          <button id="win-close" class="wbtn close"></button>
+        </div>
+      </header>
+      <!-- 2줄: 이동 + 주소 + 검색 -->
+      <div id="toolbar">
+        <div class="tb-group nav">
+          <button id="btn-back" class="tbtn"></button>
+          <button id="btn-fwd" class="tbtn"></button>
+          <button id="btn-up" class="tbtn"></button>
+          <button id="btn-refresh" class="tbtn"></button>
+        </div>
+        <nav id="crumbs" class="crumbs"></nav>
+        <label class="search">
+          <span id="search-ic"></span>
+          <input id="filter" type="text" spellcheck="false" autocomplete="off" />
+        </label>
+      </div>
+      <div id="body">
+        <aside id="sidebar"></aside>
+        <div id="splitter"></div>
+        <div id="surface">
+          <!-- 3줄: 명령 모음 (탐색기와 같은 자리) -->
+          <div id="cmdbar">
+            <button id="btn-sort" class="cmd"></button>
+            <button id="btn-view" class="cmd"></button>
+            <div class="size-ctl">
+              <input id="thumb-size" type="range" min="64" max="320" step="8" />
+            </div>
+            <span class="cmd-fill"></span>
+            <button id="btn-info" class="cmd"></button>
+            <button id="btn-menu" class="cmd icon-only"></button>
+          </div>
+          <div id="content">
+            <main id="main">
+              <section id="browser">
+                <div id="list-head"></div>
+                <div id="grid" tabindex="0"></div>
+                <div id="grid-empty" class="empty-msg" hidden></div>
+              </section>
+              <section id="viewer" hidden></section>
+            </main>
+            <aside id="infopanel" hidden></aside>
+          </div>
+          <footer id="statusbar">
+            <span id="st-left"></span>
+            <span id="st-mid"></span>
+            <span id="st-right"></span>
+          </footer>
+        </div>
+      </div>
+      <div id="drop-overlay"><div class="drop-box"><div id="drop-ic"></div><div id="drop-text"></div></div></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

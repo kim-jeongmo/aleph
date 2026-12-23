@@ -1,0 +1,24 @@
+[package]
+name = "aleph-shell"
+version = "0.1.0"
+description = "Aleph - Windows 11 탐색기 오른쪽 클릭 메뉴 확장"
+license = "MPL-2.0"
+edition = "2024"
+rust-version = "1.90"
+
+[lib]
+name = "aleph_shell"
+crate-type = ["cdylib"]
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+windows-core = "0.61"
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_LibraryLoader",
+    "Win32_System_SystemServices",
+    "Win32_UI_Shell",
+    "Win32_UI_Shell_Common",
+    "Win32_Globalization",
+] }
